@@ -1,0 +1,24 @@
+{
+  "name": "@computer-use-agent/agent-core",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.ts",
+  "types": "types.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@computer-use-agent/shared": "workspace:*",
+    "@types/node": "^25.5.0",
+    "robotjs": "^0.7.0",
+    "screenshot-desktop": "^1.15.3",
+    "zod": "^4.3.6"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.32.1",
+  "devDependencies": {
+    "@types/screenshot-desktop": "^1.15.0"
+  }
+}
