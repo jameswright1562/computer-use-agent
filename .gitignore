@@ -1,24 +1,66 @@
-# Logs
+# Node
+node_modules
+
+# pnpm
+.pnpm-store
+
+# build output
+dist
+build
+out
+.next
+coverage
+
+# logs
 logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# env
+.env
+.env.*
+!.env.example
 
-# Editor directories and files
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
+
 .idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+
+# Typescript
+*.tsbuildinfo
+
+# Turbo
+.turbo
+
+# Tauri
+src-tauri/target
+
+# Electron
+release
+
+# CLI
+tmp
+
+# testing
+playwright-report
+test-results
+
+# local LLM models
+models
+*.gguf
+
+# docker
+docker-data
+
+# misc
+.cache
+temp
