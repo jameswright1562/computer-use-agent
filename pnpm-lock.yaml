@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      agent-core:
+        specifier: link:../Users/James/AppData/Local/pnpm/global/5/node_modules/packages/agent-core
+        version: link:../Users/James/AppData/Local/pnpm/global/5/node_modules/packages/agent-core
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -169,6 +173,9 @@ importers:
       '@computer-use-agent/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@computer-use-agent/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       react:
         specifier: ^19.2.4
         version: 19.2.4
@@ -221,6 +228,9 @@ importers:
       '@types/node':
         specifier: ^25.5.0
         version: 25.5.0
+      openai:
+        specifier: ^6.29.0
+        version: 6.29.0(ws@8.19.0)(zod@4.3.6)
       robotjs:
         specifier: ^0.7.0
         version: 0.7.0
@@ -245,7 +255,15 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  packages/ui: {}
+  packages/ui:
+    dependencies:
+      react:
+        specifier: ^19.2.4
+        version: 19.2.4
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.14
+        version: 19.2.14
 
 packages:
 
@@ -3155,6 +3173,18 @@ packages:
   onetime@5.1.2:
     resolution: {integrity: sha512-kbpaSSGJTWdAY5KPVeMOKXSrPtr8C8C7wodJbcsd51jRnmD+GZu8Y0VoU6Dm5Z4vWr0Ig/1NKuWRKf7j5aaYSg==}
     engines: {node: '>=6'}
+
+  openai@6.29.0:
+    resolution: {integrity: sha512-YxoArl2BItucdO89/sN6edksV0x47WUTgkgVfCgX7EuEMhbirENsgYe5oO4LTjBL9PtdKtk2WqND1gSLcTd2yw==}
+    hasBin: true
+    peerDependencies:
+      ws: ^8.18.0
+      zod: ^3.25 || ^4.0
+    peerDependenciesMeta:
+      ws:
+        optional: true
+      zod:
+        optional: true
 
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
@@ -7334,6 +7364,11 @@ snapshots:
   onetime@5.1.2:
     dependencies:
       mimic-fn: 2.1.0
+
+  openai@6.29.0(ws@8.19.0)(zod@4.3.6):
+    optionalDependencies:
+      ws: 8.19.0
+      zod: 4.3.6
 
   optionator@0.9.4:
     dependencies:

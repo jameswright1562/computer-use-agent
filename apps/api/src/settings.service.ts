@@ -4,11 +4,12 @@ import fs from 'fs';
 
 @Injectable()
 export class SettingsService {
-  getSettings() {
+  getSettings() : Settings {
     const settingsFile = './settings.json';
     try{
       const settingsData = fs.readFileSync(settingsFile, 'utf8');
-      return settingsData ? JSON.parse(settingsData) : null;
+      const parsed = JSON.parse(settingsData) as Settings;
+      return parsed;
     } catch {
       // If the file doesn't exist, return default settings
       const defaultSettings: Settings = {

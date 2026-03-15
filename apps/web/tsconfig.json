@@ -8,10 +8,6 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client"],
     "baseUrl": ".",
-    "paths": {
-      "@computer-use-agent/shared": ["../../packages/shared/src/index.ts"],
-      "@computer-use-agent/agent-core": ["../../packages/agent-core/src/index.ts"]
-    }
   },
   "include": ["src", "vite.config.ts"],
   "exclude": ["dist", "node_modules"]

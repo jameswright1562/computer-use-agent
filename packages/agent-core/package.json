@@ -2,14 +2,21 @@
   "name": "@computer-use-agent/agent-core",
   "version": "1.0.0",
   "description": "",
-  "main": "index.ts",
-  "types": "types.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@computer-use-agent/shared": "workspace:*",
     "@types/node": "^25.5.0",
+    "openai": "^6.29.0",
     "robotjs": "^0.7.0",
     "screenshot-desktop": "^1.15.3",
     "zod": "^4.3.6"
