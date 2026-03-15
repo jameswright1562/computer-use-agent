@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from 'react'
 import {
   Button,
   Card,
@@ -247,135 +247,124 @@ export function Settings({
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
-      <Card shadow="sm">
-        <CardHeader className="flex flex-col items-start gap-1">
-          <h1 className="text-2xl font-semibold">Agent Settings</h1>
-          <p className="text-sm text-default-500">
-            Configure providers, credentials, models, and visible log types.
-          </p>
-        </CardHeader>
-      </Card>
+      <div className='mx-auto flex max-w-5xl flex-col gap-6 p-6'>
+          <Card shadow='sm'>
+              <CardHeader className='flex flex-col items-start gap-1'>
+                  <h1 className='text-2xl font-semibold'>Agent Settings</h1>
+                  <p className='text-sm text-default-500'>Configure providers, credentials, models, and visible log types.</p>
+              </CardHeader>
+          </Card>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_1fr]">
-        <Card shadow="sm">
-          <CardHeader>
-            <h2 className="text-lg font-semibold">Agent Selection</h2>
-          </CardHeader>
-          <Divider />
-          <CardBody className="gap-4">
-            <Select
-              label="Selected Agent"
-              selectedKeys={[selectedAgent.id]}
-              onSelectionChange={(keys) => {
-                const id = Array.from(keys)[0];
-                if (typeof id === "string") {
-                  handleSelectedAgentChange(id);
-                }
-              }}
-            >
-              {settings.agents.map((agent) => (
-                <SelectItem key={agent.id}>
-                  {agent.provider} · {agent.config.model.label}
-                </SelectItem>
-              ))}
-            </Select>
+          <div className='grid grid-cols-1 gap-6 lg:grid-cols-[320px_1fr]'>
+              <Card shadow='sm'>
+                  <CardHeader>
+                      <h2 className='text-lg font-semibold'>Agent Selection</h2>
+                  </CardHeader>
+                  <Divider />
+                  <CardBody className='gap-4'>
+                      <Select
+                          label='Selected Agent'
+                          selectedKeys={[selectedAgent.id]}
+                          onSelectionChange={(keys) => {
+                              const id = Array.from(keys)[0]
+                              if (typeof id === 'string') {
+                                  handleSelectedAgentChange(id)
+                              }
+                          }}>
+                          {settings.agents.map((agent) => (
+                              <SelectItem key={agent.id}>
+                                  {agent.provider} · {agent.config.model.label}
+                              </SelectItem>
+                          ))}
+                      </Select>
 
-            <Select
-              label="Add New Provider Config"
-              placeholder="Choose a provider"
-              selectedKeys={[]}
-              onSelectionChange={(keys) => {
-                const provider = Array.from(keys)[0];
-                if (
-                  provider === "openai" ||
-                  provider === "codex" ||
-                  provider === "azure" ||
-                  provider === "custom"
-                ) {
-                  handleProviderChange(provider);
-                }
-              }}
-            >
-              <SelectItem key="openai">OpenAI</SelectItem>
-              <SelectItem key="codex">Codex</SelectItem>
-              <SelectItem key="azure">Azure</SelectItem>
-              <SelectItem key="custom">Custom</SelectItem>
-            </Select>
-          </CardBody>
-        </Card>
+                      <Select
+                          label='Add New Provider Config'
+                          placeholder='Choose a provider'
+                          selectedKeys={[]}
+                          onSelectionChange={(keys) => {
+                              const provider = Array.from(keys)[0]
+                              if (provider === 'openai' || provider === 'codex' || provider === 'azure' || provider === 'custom') {
+                                  handleProviderChange(provider)
+                              }
+                          }}>
+                          <SelectItem key='openai'>OpenAI</SelectItem>
+                          <SelectItem key='codex'>Codex</SelectItem>
+                          <SelectItem key='azure'>Azure</SelectItem>
+                          <SelectItem key='custom'>Custom</SelectItem>
+                      </Select>
+                  </CardBody>
+              </Card>
 
-        <Card shadow="sm">
-          <CardHeader>
-            <h2 className="text-lg font-semibold">Provider Configuration</h2>
-          </CardHeader>
-          <Divider />
-          <CardBody className="gap-6">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <Input
-                isReadOnly
-                label="Provider"
-                value={selectedAgent.provider}
-              />
+              <Card shadow='sm'>
+                  <CardHeader>
+                      <h2 className='text-lg font-semibold'>Provider Configuration</h2>
+                  </CardHeader>
+                  <Divider />
+                  <CardBody className='gap-6'>
+                      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                          <Input
+                              isReadOnly
+                              label='Provider'
+                              value={selectedAgent.provider}
+                          />
 
-              <Select
-                label="Model"
-                selectedKeys={[selectedAgent.config.model.id]}
-                onSelectionChange={(keys) => {
-                  const modelId = Array.from(keys)[0];
-                  if (typeof modelId === "string") {
-                    handleModelChange(modelId);
-                  }
-                }}
-              >
-                {getModelsForProvider(selectedAgent.provider).map((model) => (
-                  <SelectItem key={model.id}>{model.label}</SelectItem>
-                ))}
-              </Select>
-            </div>
+                          <Select
+                              label='Model'
+                              selectedKeys={[selectedAgent.config.model.id]}
+                              onSelectionChange={(keys) => {
+                                  const modelId = Array.from(keys)[0]
+                                  if (typeof modelId === 'string') {
+                                      handleModelChange(modelId)
+                                  }
+                              }}>
+                              {getModelsForProvider(selectedAgent.provider).map((model) => (
+                                  <SelectItem key={model.id}>{model.label}</SelectItem>
+                              ))}
+                          </Select>
+                      </div>
 
-            <Divider />
+                      <Divider />
 
-            <div className="flex flex-col gap-4">
-              <h3 className="text-md font-medium">Credentials</h3>
-              {renderCredentialFields()}
-            </div>
-
-            <Divider />
-
-            <div className="flex justify-end">
-              <Button color="primary" onPress={onSave}>
-                Save Settings
-              </Button>
-            </div>
-          </CardBody>
-        </Card>
+                      <div className='flex flex-col gap-4'>
+                          <h3 className='text-md font-medium'>Credentials</h3>
+                          {renderCredentialFields()}
+                      </div>
+                  </CardBody>
+              </Card>
+              <Card shadow='sm'>
+                  <CardHeader>
+                      <h2 className='text-lg font-semibold'>Visible Log Types</h2>
+                  </CardHeader>
+                  <Divider />
+                  <CardBody>
+                      <CheckboxGroup
+                          orientation='horizontal'
+                          value={settings.logTypes}
+                          onValueChange={(values) =>
+                              onChange({
+                                  ...settings,
+                                  logTypes: values as AgentLogType[],
+                              })
+                          }>
+                          {ALL_LOG_TYPES.map((logType) => (
+                              <Checkbox
+                                  key={logType}
+                                  value={logType}>
+                                  {logType}
+                              </Checkbox>
+                          ))}
+                      </CheckboxGroup>
+                  </CardBody>
+              </Card>
+              <div className='flex justify-end'>
+                  <Button
+                      color='primary'
+                      onPress={onSave}>
+                      Save Settings
+                  </Button>
+              </div>
+          </div>
       </div>
-
-      <Card shadow="sm">
-        <CardHeader>
-          <h2 className="text-lg font-semibold">Visible Log Types</h2>
-        </CardHeader>
-        <Divider />
-        <CardBody>
-          <CheckboxGroup
-            orientation="horizontal"
-            value={settings.logTypes}
-            onValueChange={(values) =>
-              onChange({
-                ...settings,
-                logTypes: values as AgentLogType[],
-              })
-            }
-          >
-            {ALL_LOG_TYPES.map((logType) => (
-              <Checkbox key={logType} value={logType}>
-                {logType}
-              </Checkbox>
-            ))}
-          </CheckboxGroup>
-        </CardBody>
-      </Card>
-    </div>
-  );
+  )
 }

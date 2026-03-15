@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { streamAgentChat } from '../api'
 import { AnySavedAgent, ChatMessage } from '@computer-use-agent/shared'
 import { updateChatHistory } from '../queries'
+import {Textarea, Input, Button} from '@heroui/react'
 
 type ChatBoxProps = {
     selectedAgent?: AnySavedAgent
@@ -55,7 +56,7 @@ export function ChatBox({ selectedAgent }: ChatBoxProps) {
         <div style={{ padding: 16 }}>
             <h2>Agent Chat</h2>
 
-            <textarea
+            <Textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 rows={4}
@@ -64,19 +65,17 @@ export function ChatBox({ selectedAgent }: ChatBoxProps) {
             />
 
             <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-                <button
-                    onClick={handleSend}
-                    disabled={isStreaming || !message.trim()}
-                >
+                <Button
+                    onPress={handleSend}
+                    disabled={isStreaming || !message.trim()}>
                     Send
-                </button>
+                </Button>
 
-                <button
-                    onClick={handleStop}
-                    disabled={!isStreaming}
-                >
+                <Button
+                    onPress={handleStop}
+                    disabled={!isStreaming}>
                     Stop
-                </button>
+                </Button>
             </div>
 
             {error && <div style={{ color: 'red', marginBottom: 12 }}>{error}</div>}
@@ -84,8 +83,7 @@ export function ChatBox({ selectedAgent }: ChatBoxProps) {
                 chatHistory.map((msg, idx) => (
                     <div
                         key={idx}
-                        style={{ marginBottom: 8 }}
-                    >
+                        style={{ marginBottom: 8 }}>
                         <strong>{msg.role}:</strong> {msg.content}
                     </div>
                 ))}
@@ -96,8 +94,7 @@ export function ChatBox({ selectedAgent }: ChatBoxProps) {
                     padding: 12,
                     minHeight: 120,
                     borderRadius: 8,
-                }}
-            >
+                }}>
                 {output || 'No response yet'}
             </div>
         </div>
