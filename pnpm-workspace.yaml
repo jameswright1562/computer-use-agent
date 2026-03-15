@@ -1,3 +1,10 @@
 packages:
   - apps/*
   - packages/*
+allowBuilds:
+  '@heroui/shared-utils': true
+  '@jitsi/robotjs': false
+  '@nestjs/core': true
+  esbuild: true
+  robotjs: true
+  unrs-resolver: true

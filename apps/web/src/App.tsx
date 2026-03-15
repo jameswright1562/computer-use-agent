@@ -1,17 +1,21 @@
+"use server";
+
+import { Settings } from '@computer-use-agent/shared';
 import './App.css'
-import { ChatBox }  from '@computer-use-agent/ui'
+import { Home, updateSettings } from '@computer-use-agent/ui'
 
-function App() {
-  return (
-    <>
-      <section id="center">
-        <ChatBox />
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+type AppProps = {
+    settings: Settings;
 }
 
-export default App
+function App({settings} : AppProps) {
+    return (
+        <>
+            <section id='center'>
+                <Home settings={settings} onSettingsChange={(s) => updateSettings(s).then(() => {})}/>
+            </section>
+        </>
+    )
+}
+
+export default App;

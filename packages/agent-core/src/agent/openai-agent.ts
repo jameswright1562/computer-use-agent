@@ -1,100 +1,100 @@
-import OpenAI from "openai";
-import { Readable } from "node:stream";
-import type { Agent } from "../types";
-import { type Model, TOOL_DEFINITIONS } from "packages/shared/dist";
+import OpenAI from 'openai'
+import { Readable } from 'node:stream'
+import type { Agent } from '../types'
+import { type Model, OpenAIConfig, TOOL_DEFINITIONS } from '@computer-use-agent/shared'
 
-export class OpenAIAgent implements Agent<"openai"> {
-  type = "openai" as const;
+export class OpenAIAgent implements Agent<'openai'> {
+    type = 'openai' as const
 
-  defaultModels?: Model[] = [
-    {
-      id: "gpt-5.4",
-      label: "GPT-5.4",
-      provider: "openai",
-    },
-  ];
+    defaultModels?: Model[] = [
+        {
+            id: 'gpt-5.4',
+            label: 'GPT-5.4',
+            provider: 'openai',
+        },
+    ]
 
-  private readonly client: OpenAI;
-  private readonly apiKeyValue: string;
+    private readonly client: OpenAI
+    private config: OpenAIConfig
 
-  constructor(public apiKey: string) {
-    this.apiKeyValue = apiKey;
-    this.client = new OpenAI({
-      apiKey: this.apiKeyValue,
-    });
-  }
-
-  getCredentials(): string {
-    return this.apiKeyValue;
-  }
-
-  async getModels(): Promise<Model[]> {
-    try {
-      const response = await this.client.models.list();
-
-      return response.data.map((model) => ({
-        id: model.id,
-        label: model.id,
-        provider: "openai" as const,
-      }));
-    } catch (error) {
-      console.error("Error fetching models from OpenAI:", error);
-      return this.defaultModels ?? [];
-    }
-  }
-
-  async sendMessage(
-    message: string,
-    modelId?: string,
-    chatId?: string,
-  ): Promise<Readable> {
-    const response = await this.client.responses.create({
-      model: modelId || this.defaultModels?.[0]?.id || "gpt-5.4",
-      input: message,
-      stream: true,
-      parallel_tool_calls: true,
-      // Optional: if you want conversation state later, wire chatId to conversation
-      // conversation: chatId,
-      tools: TOOL_DEFINITIONS.map((tool) => ({
-        type: "function" as const,
-        name: tool.name,
-        description: tool.description,
-        parameters: tool.parameters.toJSONSchema(),
-        strict: true,
-      })),
-    });
-
-    async function* generate(): AsyncGenerator<string> {
-      for await (const event of response) {
-        if (event.type === "response.output_text.delta") {
-          const payload = JSON.stringify({
-            type: "text-delta",
-            delta: event.delta,
-          });
-
-          yield `event: message\n`;
-          yield `data: ${payload}\n\n`;
-        }
-
-        if (event.type === "response.completed") {
-          const payload = JSON.stringify({ type: "completed" });
-
-          yield `event: meta\n`;
-          yield `data: ${payload}\n\n`;
-        }
-
-        if (event.type === "response.failed") {
-          const payload = JSON.stringify({
-            type: "failed",
-            error: event.response?.error ?? null,
-          });
-
-          yield `event: error\n`;
-          yield `data: ${payload}\n\n`;
-        }
-      }
+    constructor(config: OpenAIConfig) {
+        this.config = config
+        this.client = new OpenAI({
+            apiKey: this.config.credentials.apiKey,
+        })
     }
 
-    return Readable.from(generate());
-  }
+    getConfig(): OpenAIConfig {
+        return this.config
+    }
+
+    setConfig(config: OpenAIConfig): void {
+        this.config = config
+    }
+
+    async getModels(): Promise<Model[]> {
+        try {
+            const response = await this.client.models.list()
+
+            return response.data.map((model) => ({
+                id: model.id,
+                label: model.id,
+                provider: 'openai' as const,
+            }))
+        } catch (error) {
+            console.error('Error fetching models from OpenAI:', error)
+            return this.defaultModels ?? []
+        }
+    }
+
+    async sendMessage(message: string, modelId?: string, chatId?: string): Promise<Readable> {
+        const response = await this.client.responses.create({
+            model: modelId || this.defaultModels?.[0]?.id || 'gpt-5.4',
+            input: message,
+            stream: true,
+            parallel_tool_calls: true,
+            // Optional: if you want conversation state later, wire chatId to conversation
+            // conversation: chatId,
+            tools: TOOL_DEFINITIONS.map((tool) => ({
+                type: 'function' as const,
+                name: tool.name,
+                description: tool.description,
+                parameters: tool.parameters.toJSONSchema(),
+                strict: true,
+            })),
+        })
+
+        async function* generate(): AsyncGenerator<string> {
+            for await (const event of response) {
+                if (event.type === 'response.output_text.delta') {
+                    const payload = JSON.stringify({
+                        type: 'text-delta',
+                        delta: event.delta,
+                    })
+
+                    yield `event: message\n`
+                    yield `data: ${payload}\n\n`
+                }
+
+                if (event.type === 'response.completed') {
+                    const payload = JSON.stringify({ type: 'completed' })
+
+                    yield `event: meta\n`
+                    yield `data: ${payload}\n\n`
+                }
+
+                if (event.type === 'response.failed') {
+                    const payload = JSON.stringify({
+                        type: 'failed',
+                        error: event.response?.error ?? null,
+                    })
+
+                    yield `event: error\n`
+                    yield `data: ${payload}\n\n`
+                }
+            }
+        }
+
+        return Readable.from(generate())
+    }
 }

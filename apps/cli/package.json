@@ -1,21 +1,24 @@
 {
-  "name": "cli",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "tsx index.tsx"
-  },
-  "dependencies": {
-    "ink": "^5.0.1",
-    "react": "^18.3.1",
-    "react-dom": "18.3.1"
-  },
-  "devDependencies": {
-    "@types/node": "^24.3.0",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "18.3.5",
-    "tsx": "^4.20.5",
-    "typescript": "^5.9.3"
-  }
+    "name": "cli",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "tsx index.tsx"
+    },
+    "dependencies": {
+        "ink": "^5.0.1",
+        "ink-big-text": "^2.0.0",
+        "ink-gradient": "^4.0.0",
+        "ink-select-input": "^6.2.0",
+        "react": "^18.3.1",
+        "react-dom": "18.3.1"
+    },
+    "devDependencies": {
+        "@types/node": "^24.3.0",
+        "@types/react": "^18.3.12",
+        "@types/react-dom": "18.3.5",
+        "tsx": "^4.20.5",
+        "typescript": "^5.9.3"
+    }
 }

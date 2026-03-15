@@ -1,40 +1,51 @@
-import { Settings } from '@computer-use-agent/shared';
+import { SavedAgent, type Settings } from '@computer-use-agent/shared';
 import { Injectable } from '@nestjs/common';
 import fs from 'fs';
+import path from 'path';
 
 @Injectable()
 export class SettingsService {
-  getSettings() : Settings {
-    const settingsFile = './settings.json';
-    try{
-      const settingsData = fs.readFileSync(settingsFile, 'utf8');
+  private readonly settingsFile = path.resolve(__dirname, '../settings.json');
+
+  getSettings(): Settings {
+    try {
+      const settingsData = fs.readFileSync(this.settingsFile, 'utf8');
       const parsed = JSON.parse(settingsData) as Settings;
       return parsed;
     } catch {
       // If the file doesn't exist, return default settings
-      const defaultSettings: Settings = {
-        logTypes: [],
-        selectedAgent: {
-          chats: [],
-          id: 'default-agent',
-          name: 'Default Agent',
+      const agent: SavedAgent<'openai'> = {
+        chats: {},
+        id: 'default-agent',
+        provider: 'openai',
+        config: {
+          provider: 'openai',
           model: {
             id: 'gpt-4',
             label: 'GPT-4',
             provider: 'openai',
           },
-          provider: 'openai',
-    
+          credentials: {
+            apiKey: '',
+          },
         },
-        agents: [],
+      };
+      const defaultSettings: Settings = {
+        logTypes: [],
+        selectedAgent: agent,
+        agents: [agent],
       };
       this.updateSettings(defaultSettings);
       return defaultSettings;
     }
   }
 
-  updateSettings(newSettings: Settings) {
-    const settingsFile = './settings.json';
-    fs.writeFileSync(settingsFile, JSON.stringify(newSettings, null, 2), 'utf8');
+  updateSettings(newSettings: Settings): Settings {
+    fs.writeFileSync(
+      this.settingsFile,
+      JSON.stringify(newSettings, null, 2),
+      'utf8',
+    );
+    return newSettings;
   }
 }

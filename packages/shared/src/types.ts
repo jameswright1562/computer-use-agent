@@ -1,39 +1,93 @@
-export type AgentStatus = 'idle' | 'running' | 'error';
+export type AgentStatus = 'idle' | 'running' | 'error'
 
-export type AgentProvider = 'openai' | 'codex' | 'azure' | 'custom';
+export type AgentProvider = 'openai' | 'codex' | 'azure' | 'custom'
 
-export type AgentLogTypes = 'tool' | 'assistant' | 'user' | 'system';
-
-export type LogType = AgentLogTypes & 'error' & 'info' & 'debug';
+export type AgentLogType = 'tool' | 'assistant' | 'user' | 'system' | 'error' | 'info' | 'debug'
 
 export interface AgentLog {
-  type: LogType;
-  message: string;
-  timestamp: Date;
-  metadata?: Record<string, unknown>;
+    type: AgentLogType
+    message: string
+    timestamp: Date
+    metadata?: Record<string, unknown>
 }
 
-export type SavedAgent = {
-    id: string;
-    name: string;
-    provider: AgentProvider;
-    model: Model;
-    chats: ChatMessage[];
+export type ChatRole = 'user' | 'assistant' | 'system' | 'tool'
+
+export interface ChatMessage {
+    role: ChatRole
+    content: string
 }
 
-export type Model = {
-    id: string;
-    label: string;
-    provider: AgentProvider;
+export interface Model {
+    id: string
+    label: string
+    provider: AgentProvider
 }
 
-export type ChatMessage = {
-    role: 'user' | 'assistant' | 'system';
-    content: string;
+export interface BaseConfig {
+    model: Model
 }
 
-export type Settings = {
-    selectedAgent: SavedAgent;
-    agents: SavedAgent[];
-    logTypes: LogType[];
-};
+export interface OpenAICredentials {
+    apiKey: string
+}
+
+export interface CodexCredentials {
+    accessToken: string
+    refreshToken?: string
+    accountId?: string
+    source: string
+    authPath?: string
+    lastRefresh?: string
+}
+
+export interface AzureCredentials {
+    apiKey: string
+    endpoint: string
+    deployment: string
+}
+
+export interface CustomCredentials {
+    baseUrl: string
+    apiKey?: string
+}
+
+export interface OpenAIConfig extends BaseConfig {
+    provider: 'openai'
+    credentials: OpenAICredentials
+}
+
+export interface CodexConfig extends BaseConfig {
+    provider: 'codex'
+    credentials: CodexCredentials
+}
+
+export interface AzureConfig extends BaseConfig {
+    provider: 'azure'
+    credentials: AzureCredentials
+}
+
+export interface CustomConfig extends BaseConfig {
+    provider: 'custom'
+    credentials: CustomCredentials
+}
+
+export interface ProviderConfigMap {
+    openai: OpenAIConfig
+    codex: CodexConfig
+    azure: AzureConfig
+    custom: CustomConfig
+}
+
+export type AgentConfig = ProviderConfigMap[AgentProvider]
+export type SavedAgent<T extends AgentProvider> = {
+    id: string
+    provider: T
+    chats: Record<string, ChatMessage[]>
+    config: ProviderConfigMap[T]
+    activeChatId?: string
+}
+
+export type AnySavedAgent = SavedAgent<'openai'> | SavedAgent<'codex'> | SavedAgent<'azure'> | SavedAgent<'custom'>
+
+export type Settings = { selectedAgent: AnySavedAgent; agents: AnySavedAgent[]; logTypes: AgentLogType[] }

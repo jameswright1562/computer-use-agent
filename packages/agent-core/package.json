@@ -1,31 +1,33 @@
 {
-  "name": "@computer-use-agent/agent-core",
-  "version": "1.0.0",
-  "description": "",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+    "name": "@computer-use-agent/agent-core",
+    "version": "1.0.0",
+    "description": "",
+    "type": "commonjs",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json"
+    },
+    "dependencies": {
+        "@computer-use-agent/shared": "workspace:*",
+        "@jitsi/robotjs": "^0.6.21",
+        "@types/node": "^25.5.0",
+        "openai": "^6.29.0",
+        "robotjs": "^0.7.0",
+        "screenshot-desktop": "^1.15.3",
+        "zod": "^4.3.6"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "packageManager": "pnpm@10.32.1",
+    "devDependencies": {
+        "@types/screenshot-desktop": "^1.15.0"
     }
-  },
-  "scripts": {
-    "build": "tsc -p tsconfig.json"
-  },
-  "dependencies": {
-    "@computer-use-agent/shared": "workspace:*",
-    "@types/node": "^25.5.0",
-    "openai": "^6.29.0",
-    "robotjs": "^0.7.0",
-    "screenshot-desktop": "^1.15.3",
-    "zod": "^4.3.6"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "packageManager": "pnpm@10.32.1",
-  "devDependencies": {
-    "@types/screenshot-desktop": "^1.15.0"
-  }
 }

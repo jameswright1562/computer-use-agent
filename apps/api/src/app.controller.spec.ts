@@ -14,9 +14,12 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  describe('status', () => {
+    it('should return the service status payload', () => {
+      expect(appController.getStatus()).toEqual({
+        status: 'ok',
+        service: 'computer-use-agent',
+      });
     });
   });
 });

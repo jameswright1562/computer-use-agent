@@ -1,21 +1,22 @@
 {
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "rootDir": "./src",
-    "outDir": "./dist",
-    "declaration": true,
-    "declarationMap": true,
-    "noEmit": false,
-    "sourceMap": false,
-    "baseUrl": "./src",
-    "jsx": "react-jsx",
-    "paths": {
-      "api": ["api/index.ts"]
-    }
-  },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist"]
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "rootDir": "./src",
+        "outDir": "./dist",
+        "declaration": true,
+        "declarationMap": true,
+        "noEmit": false,
+        "sourceMap": false,
+        "baseUrl": "./src",
+        "jsx": "react-jsx",
+        "paths": {
+            "api": ["api/index.ts"],
+            "queries": ["queries/index.ts"]
+        }
+    },
+    "include": ["src/**/*"],
+    "exclude": ["node_modules", "dist"]
 }
