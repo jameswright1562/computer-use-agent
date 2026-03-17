@@ -2,6 +2,7 @@ import OpenAI from 'openai'
 import { Readable } from 'node:stream'
 import type { Agent } from '../types'
 import { type Model, OpenAIConfig, TOOL_DEFINITIONS } from '@computer-use-agent/shared'
+import { Helpers } from '../tools/helpers'
 
 export class OpenAIAgent implements Agent<'openai'> {
     type = 'openai' as const
@@ -14,7 +15,7 @@ export class OpenAIAgent implements Agent<'openai'> {
         },
     ]
 
-    private readonly client: OpenAI
+    private client: OpenAI
     private config: OpenAIConfig
 
     constructor(config: OpenAIConfig) {
@@ -47,15 +48,16 @@ export class OpenAIAgent implements Agent<'openai'> {
         }
     }
 
+
+
     async sendMessage(message: string, modelId?: string, chatId?: string): Promise<Readable> {
         const response = await this.client.responses.create({
             model: modelId || this.defaultModels?.[0]?.id || 'gpt-5.4',
             input: message,
             stream: true,
             parallel_tool_calls: true,
-            // Optional: if you want conversation state later, wire chatId to conversation
-            // conversation: chatId,
-            tools: TOOL_DEFINITIONS.map((tool) => ({
+            conversation: chatId,
+            tools: Object.values(TOOL_DEFINITIONS).map((tool) => ({
                 type: 'function' as const,
                 name: tool.name,
                 description: tool.description,
@@ -65,6 +67,8 @@ export class OpenAIAgent implements Agent<'openai'> {
         })
 
         async function* generate(): AsyncGenerator<string> {
+            let toolCallBuffer: { id?: string; name?: string; arguments: string } = { arguments: '' }
+
             for await (const event of response) {
                 if (event.type === 'response.output_text.delta') {
                     const payload = JSON.stringify({
@@ -74,6 +78,55 @@ export class OpenAIAgent implements Agent<'openai'> {
 
                     yield `event: message\n`
                     yield `data: ${payload}\n\n`
+                }
+
+                if (event.type === 'response.function_call_arguments.delta') {
+                    // Accumulate tool call arguments
+                    toolCallBuffer.arguments += event.delta
+
+                    const payload = JSON.stringify({
+                        type: 'tool-call-delta',
+                        delta: event.delta,
+                    })
+
+                    yield `event: tool-call\n`
+                    yield `data: ${payload}\n\n`
+                }
+
+                if (event.type === 'response.function_call_arguments.done') {
+                    try {
+                        // Parse complete arguments and execute tool
+                        const parsedArgs = JSON.parse(toolCallBuffer.arguments)
+                        const toolName = event.name
+
+                        console.log(`Executing tool: ${toolName}`, parsedArgs)
+
+                        const toolResult = await Helpers.executeTool({
+                            name: toolName as any,
+                            parameters: parsedArgs,
+                        })
+
+                        const payload = JSON.stringify({
+                            type: 'tool-result',
+                            toolName,
+                            result: toolResult,
+                        })
+
+                        yield `event: tool-result\n`
+                        yield `data: ${payload}\n\n`
+
+                        // Reset buffer for next tool call
+                        toolCallBuffer = { arguments: '' }
+                    } catch (error) {
+                        console.error('Tool execution error:', error)
+                        const payload = JSON.stringify({
+                            type: 'tool-error',
+                            error: error instanceof Error ? error.message : 'Unknown error',
+                        })
+
+                        yield `event: error\n`
+                        yield `data: ${payload}\n\n`
+                    }
                 }
 
                 if (event.type === 'response.completed') {

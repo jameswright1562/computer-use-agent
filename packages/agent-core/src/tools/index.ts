@@ -1,1 +1,5 @@
 export * from './mouse-move'
+export * from './mouse-click'
+export * from './screenshot'
+export * from './keyboard'
+export * from './wait'

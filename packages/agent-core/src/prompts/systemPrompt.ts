@@ -24,7 +24,7 @@ export function buildSystemPrompt(
         ? '- You can request capture_screen when you need a fresh manual screenshot, and the app may also provide automatic screenshots after UI-changing actions.'
         : '- Fresh screenshots may still be provided automatically after UI-changing actions, but capture_screen itself is disabled for this run.'
     const enabledToolsLine = `- Enabled tools for this run: ${formatToolNames(enabledTools)}.`
-    const disabledTools = TOOL_DEFINITIONS.map((tool) => tool.name).filter((tool) => !enabledTools.includes(tool))
+    const disabledTools = Object.values(TOOL_DEFINITIONS).map((tool) => tool.name).filter((tool) => !enabledTools.includes(tool))
     const disabledToolsLine = disabledTools.length
         ? `- Disabled tools for this run: ${formatToolNames(disabledTools)}. Do not call or mention them as actions.`
         : '- No tools are disabled for this run.'

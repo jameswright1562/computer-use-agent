@@ -7,14 +7,14 @@ import { join } from 'node:path'
 const robot = import('@jitsi/robotjs')
 const screenshotDesktop = import('screenshot-desktop')
 
-export abstract class BaseTool<TInput, TOutput extends ToolOutput> implements ToolImpl<TInput, TOutput> {
+export abstract class BaseTool<TInput, TOutput extends ToolOutput> implements ToolImpl<TInput> {
     name: AgentToolName
 
     constructor(name: AgentToolName) {
         this.name = name
     }
 
-    abstract exec(input: TInput): Promise<TOutput>
+    abstract exec(input: TInput): Promise<ToolOutput>
 
     protected async maybeAutoScreenshot(originalOutput?: TOutput): Promise<ToolOutput | null> {
         if (this.shouldAutoScreenshot()) {

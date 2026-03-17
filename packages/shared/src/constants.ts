@@ -1,4 +1,12 @@
-import { AgentLogType, Model } from './types'
+import type {
+    AgentLogType,
+    AnySavedAgent,
+    AzureConfig,
+    CodexConfig,
+    CustomConfig,
+    Model,
+    OpenAIConfig,
+} from './types'
 
 export const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/'
 export const DEFAULT_COMPATIBLE_BASE_URL = 'https://api.x.ai/v1'
@@ -64,10 +72,41 @@ export const OPENAI_MODELS: Model[] = [
     { id: 'gpt-5.4-mini', label: 'GPT-5.4 Mini', provider: 'openai' },
 ]
 
-export const CODEX_MODELS: Model[] = [{ id: 'codex-mini-latest', label: 'Codex Mini Latest', provider: 'codex' }]
+export const CODEX_MODELS: Model[] = [{ id: 'gpt-5.4', label: 'GPT-5.4', provider: 'codex' }]
 
 export const AZURE_MODELS: Model[] = [{ id: 'azure-gpt-4.1', label: 'Azure GPT-4.1', provider: 'azure' }]
 
 export const CUSTOM_MODELS: Model[] = [{ id: 'custom-model', label: 'Custom Model', provider: 'custom' }]
 
 export const ALL_LOG_TYPES: AgentLogType[] = ['tool', 'assistant', 'user', 'system', 'error', 'info', 'debug']
+
+const defaultOpenAIConfig: OpenAIConfig = {
+    provider: 'openai',
+    model: OPENAI_MODELS[0],
+    credentials: { apiKey: '' },
+}
+
+const defaultCodexConfig: CodexConfig = {
+    provider: 'codex',
+    model: CODEX_MODELS[0],
+    credentials: { accessToken: '', source: '' },
+}
+
+const defaultAzureConfig: AzureConfig = {
+    provider: 'azure',
+    model: AZURE_MODELS[0],
+    credentials: { apiKey: '', endpoint: '', deployment: '' },
+}
+
+const defaultCustomConfig: CustomConfig = {
+    provider: 'custom',
+    model: CUSTOM_MODELS[0],
+    credentials: { baseUrl: '' },
+}
+
+export const DEFAULT_AGENTS: AnySavedAgent[] = [
+    { id: 'default-openai', provider: 'openai', chats: {}, config: defaultOpenAIConfig },
+    { id: 'default-codex', provider: 'codex', chats: {}, config: defaultCodexConfig },
+    { id: 'default-azure', provider: 'azure', chats: {}, config: defaultAzureConfig },
+    { id: 'default-custom', provider: 'custom', chats: {}, config: defaultCustomConfig },
+]
