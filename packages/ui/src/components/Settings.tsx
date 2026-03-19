@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo } from 'react'
 import {
   Button,
   Card,
@@ -11,7 +11,21 @@ import {
   Select,
   SelectItem,
 } from "@heroui/react";
-import { AgentProvider, type Settings, AnySavedAgent, ALL_LOG_TYPES, CodexCredentials, AgentConfig, AgentLogType, AzureCredentials, CustomCredentials, getModelsForProvider, OpenAICredentials } from "@computer-use-agent/shared";
+import {
+    AgentProvider,
+    type Settings,
+    AnySavedAgent,
+    ALL_LOG_TYPES,
+    CodexCredentials,
+    AgentConfig,
+    AgentLogType,
+    AzureCredentials,
+    CustomCredentials,
+    getModelsForProvider,
+    OpenAICredentials,
+    DEFAULT_AGENTS,
+    ChatMessage,
+} from '@computer-use-agent/shared'
 
 type SettingsPageProps = {
   settings: Settings;
@@ -52,9 +66,23 @@ export function Settings({
   }
 
   function handleProviderChange(provider: AgentProvider) {
-    const newAgent = settings.agents.find(a=> a.provider === provider) || {
-        provider: provider
-    } as AnySavedAgent;
+    const existingAgent = settings.agents.find((a) => a.provider === provider);
+    if (existingAgent) {
+      onChange({
+        ...settings,
+        selectedAgent: existingAgent,
+      });
+      return;
+    }
+
+    const defaultAgent = DEFAULT_AGENTS.find((agent) => agent.provider === provider);
+    if (!defaultAgent) return;
+
+    const newAgent = {
+      ...defaultAgent,
+      config: { ...defaultAgent.config, model: { ...defaultAgent.config.model } },
+      chats: { ...defaultAgent.chats },
+    };
 
     onChange({
       ...settings,

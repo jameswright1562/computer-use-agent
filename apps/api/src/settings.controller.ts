@@ -1,10 +1,14 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { SettingsService } from './settings.service';
 import { type Settings } from '@computer-use-agent/shared';
+import { AgentService } from './agent.service';
 
 @Controller('settings')
 export class SettingsController {
-  constructor(private readonly settingsService: SettingsService) {}
+  constructor(
+    private readonly settingsService: SettingsService,
+    private readonly agentService: AgentService,
+  ) {}
 
   @Get()
   getSettings() {
@@ -13,6 +17,8 @@ export class SettingsController {
 
   @Post()
   updateSettings(@Body() newSettings: Settings) {
-    return this.settingsService.updateSettings(newSettings);
+    const updated = this.settingsService.updateSettings(newSettings);
+    this.agentService.setAgent(updated.selectedAgent.config);
+    return updated;
   }
 }

@@ -10,11 +10,11 @@ type AppProps = {
 
 function App({settings} : AppProps) {
     return (
-        <>
-            <section id='center'>
+        <div className='flex flex-col h-screen w-full'>
+            <div className='flex-shrink-0'>
                 <Home settings={settings} onSettingsChange={(s) => updateSettings(s).then(() => {})}/>
-            </section>
-        </>
+            </div>
+        </div>
     )
 }
 

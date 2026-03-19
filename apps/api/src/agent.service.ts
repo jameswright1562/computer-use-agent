@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Agent, OpenAIAgent } from '@computer-use-agent/agent-core';
+import { Agent, CodexAgent, OpenAIAgent, OpenAPIAgent } from '@computer-use-agent/agent-core';
 import { AgentProvider, ProviderConfigMap } from '@computer-use-agent/shared';
 import { SettingsService } from './settings.service';
 
@@ -10,6 +10,8 @@ export class AgentService {
 
   constructor(settingsService: SettingsService) {
     this.settingsService = settingsService;
+    const settings = this.settingsService.getSettings();
+    this.setAgent(settings.selectedAgent.config);
   }
 
   setAgent<T extends AgentProvider>(config: ProviderConfigMap[T]) {
@@ -18,6 +20,15 @@ export class AgentService {
       case 'openai':
         this.agent = new OpenAIAgent(config);
         break;
+      case 'codex':
+        this.agent = new CodexAgent(config);
+        break;
+      case 'custom':
+        this.agent = new OpenAPIAgent(config);
+        break;
+      default:
+        this.agent = null;
+        throw new Error(`Unsupported agent provider: ${config.provider}`);
     }
     const agent = settings.agents.find(
       (agent) => agent.provider === config.provider,
