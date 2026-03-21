@@ -1,9 +1,24 @@
-import { ChatMessage, Settings } from '@computer-use-agent/shared'
+import { AgentToolName, Settings, ToolOutput } from '@computer-use-agent/shared'
+
+export type ToolCallMessage = {
+    type: 'tool-call-delta'
+    delta: string
+    toolName?: AgentToolName
+    itemId?: string
+}
+
+export type ToolResultMessage = {
+    type: 'tool-result'
+    toolName: string
+    result: ToolOutput
+}
 
 export type StreamAgentChatOptions = {
     message: string
     chatId?: string
-    onTextDelta?: (delta: ChatMessage) => void
+    onTextDelta?: (delta: string) => void
+    onToolCall?: (toolCall: ToolCallMessage) => void
+    onToolResult?: (toolResult: ToolResultMessage) => void
     onEvent?: (eventName: string, data: unknown) => void
     onDone?: () => void
     onError?: (error: Error) => void
@@ -16,6 +31,8 @@ export async function streamAgentChat({
     onEvent,
     onDone,
     onError,
+    onToolCall,
+    onToolResult,
     chatId,
     signal,
 }: StreamAgentChatOptions): Promise<void> {
@@ -31,7 +48,21 @@ export async function streamAgentChat({
         })
 
         if (!response.ok) {
-            throw new Error(`Request failed: ${response.status} ${response.statusText}`)
+            const responseText = await response.text()
+            let details = responseText
+
+            try {
+                const parsed = JSON.parse(responseText) as { message?: unknown }
+                if (typeof parsed.message === 'string') {
+                    details = parsed.message
+                } else if (parsed.message) {
+                    details = JSON.stringify(parsed.message)
+                }
+            } catch {
+                // Keep raw text if it's not JSON.
+            }
+
+            throw new Error(`Request failed (${response.status}): ${details || response.statusText}`)
         }
 
         if (!response.body) {
@@ -42,13 +73,22 @@ export async function streamAgentChat({
         const decoder = new TextDecoder()
 
         let buffer = ''
+        let doneEmitted = false
+
+        const emitDone = () => {
+            if (doneEmitted) return
+            doneEmitted = true
+            onDone?.()
+        }
 
         while (true) {
             const { done, value } = await reader.read()
-            if (done) break
+            if (done) {
+                emitDone()
+                break
+            }
 
             buffer += decoder.decode(value, { stream: true })
-
             const frames = buffer.split('\n\n')
             buffer = frames.pop() ?? ''
 
@@ -57,9 +97,8 @@ export async function streamAgentChat({
                 if (!parsed) continue
 
                 const { event, data } = parsed
-
                 if (event === 'done') {
-                    onDone?.()
+                    emitDone()
                     continue
                 }
 
@@ -67,7 +106,7 @@ export async function streamAgentChat({
                 try {
                     parsedData = JSON.parse(data)
                 } catch {
-                    // keep raw string if not JSON
+                    // keep raw string
                 }
 
                 onEvent?.(event, parsedData)
@@ -79,7 +118,25 @@ export async function streamAgentChat({
                     'delta' in parsedData &&
                     typeof (parsedData as { delta: unknown }).delta === 'string'
                 ) {
-                    onTextDelta?.({content: parsedData.delta} as ChatMessage)
+                    onTextDelta?.((parsedData as { delta: string }).delta)
+                }
+
+                if (
+                    event === 'tool-call' &&
+                    parsedData &&
+                    typeof parsedData === 'object' &&
+                    (parsedData as { type?: unknown }).type === 'tool-call-delta'
+                ) {
+                    onToolCall?.(parsedData as ToolCallMessage)
+                }
+
+                if (
+                    event === 'tool-result' &&
+                    parsedData &&
+                    typeof parsedData === 'object' &&
+                    (parsedData as { type?: unknown }).type === 'tool-result'
+                ) {
+                    onToolResult?.(parsedData as ToolResultMessage)
                 }
 
                 if (event === 'error') {
@@ -90,15 +147,15 @@ export async function streamAgentChat({
                         typeof (parsedData as { message: unknown }).message === 'string'
                             ? (parsedData as { message: string }).message
                             : 'Stream error'
-
                     throw new Error(message)
                 }
             }
         }
-
-        onDone?.()
     } catch (err) {
         const error = err instanceof Error ? err : new Error('Unknown streaming error')
+        if (error.name === 'AbortError') {
+            return
+        }
         onError?.(error)
     }
 }
@@ -156,6 +213,25 @@ export async function getSettings() {
             throw new Error(`Failed to get settings: ${res.status} ${res.statusText}`)
         }
         return (await res.json()) as Settings
+    })
+
+    return response
+}
+
+export async function refreshCodexToken() {
+    const response = await fetch('/settings/codex/refresh-token', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+    }).then(async (res) => {
+        const payload = (await res.json()) as { message?: string } & Partial<Settings>
+
+        if (!res.ok) {
+            throw new Error(payload.message ?? `Failed to refresh Codex token: ${res.status} ${res.statusText}`)
+        }
+
+        return payload as Settings
     })
 
     return response

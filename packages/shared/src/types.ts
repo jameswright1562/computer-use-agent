@@ -83,6 +83,7 @@ export type AgentConfig = ProviderConfigMap[AgentProvider]
 export type SavedAgent<T extends AgentProvider> = {
     id: string
     provider: T
+    models: Model[]
     chats: Record<string, ChatMessage[]>
     config: ProviderConfigMap[T]
     activeChatId?: string

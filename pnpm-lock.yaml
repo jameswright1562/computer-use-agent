@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      jest:
+        specifier: ^30.3.0
+        version: 30.3.0(@types/node@22.19.15)(ts-node@10.9.2(@types/node@22.19.15)(typescript@5.9.3))
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1

@@ -6,6 +6,7 @@ import {
     KeyboardTypeTool,
     KeyboardShortcutTool,
     WaitTool,
+    RunShellCommandTool,
 } from './index'
 
 const executors: Partial<Record<AgentToolName, () => ToolImpl<any>>> = {
@@ -15,8 +16,9 @@ const executors: Partial<Record<AgentToolName, () => ToolImpl<any>>> = {
     keyboard_type: () => new KeyboardTypeTool(),
     keyboard_shortcut: () => new KeyboardShortcutTool(),
     wait: () => new WaitTool(),
+    run_shell_command: () => new RunShellCommandTool(),
     // TODO: Implement remaining tools:
-    // active_window, current_mouse_position, run_shell_command,
+    // active_window, current_mouse_position,
     // discover_apps, launch_app, mouse_drag, mouse_scroll
 }
 // eslint-disable-next-line @typescript-eslint/no-namespace

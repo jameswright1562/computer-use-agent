@@ -16,8 +16,15 @@ export class SettingsController {
   }
 
   @Post()
-  updateSettings(@Body() newSettings: Settings) {
-    const updated = this.settingsService.updateSettings(newSettings);
+  async updateSettings(@Body() newSettings: Settings) {
+    const settings = await this.agentService.setAgent(newSettings.selectedAgent.config);
+    const updated = await this.settingsService.updateSettings(settings);
+    return updated;
+  }
+
+  @Post('/codex/refresh-token')
+  async refreshCodexToken() {
+    const updated = await this.settingsService.refreshCodexToken();
     this.agentService.setAgent(updated.selectedAgent.config);
     return updated;
   }

@@ -72,7 +72,7 @@ export const OPENAI_MODELS: Model[] = [
     { id: 'gpt-5.4-mini', label: 'GPT-5.4 Mini', provider: 'openai' },
 ]
 
-export const CODEX_MODELS: Model[] = [{ id: 'gpt-5.4', label: 'GPT-5.4', provider: 'codex' }]
+export const CODEX_MODELS: Model[] = [{ id: 'gpt-5.4', label: 'GPT-5.4', provider: 'codex'  }, {id: 'gpt-5.3-codex', label: 'GPT-5.3', provider: 'codex'}]
 
 export const AZURE_MODELS: Model[] = [{ id: 'azure-gpt-4.1', label: 'Azure GPT-4.1', provider: 'azure' }]
 
@@ -89,7 +89,7 @@ const defaultOpenAIConfig: OpenAIConfig = {
 const defaultCodexConfig: CodexConfig = {
     provider: 'codex',
     model: CODEX_MODELS[0],
-    credentials: { accessToken: '', source: '' },
+    credentials: { accessToken: '', source: 'auth.json' },
 }
 
 const defaultAzureConfig: AzureConfig = {
@@ -105,8 +105,8 @@ const defaultCustomConfig: CustomConfig = {
 }
 
 export const DEFAULT_AGENTS: AnySavedAgent[] = [
-    { id: 'default-openai', provider: 'openai', chats: {}, config: defaultOpenAIConfig },
-    { id: 'default-codex', provider: 'codex', chats: {}, config: defaultCodexConfig },
-    { id: 'default-azure', provider: 'azure', chats: {}, config: defaultAzureConfig },
-    { id: 'default-custom', provider: 'custom', chats: {}, config: defaultCustomConfig },
+    { id: 'default-codex', provider: 'codex', chats: {}, config: defaultCodexConfig, models: CODEX_MODELS },
+    { id: 'default-openai', provider: 'openai', chats: {}, config: defaultOpenAIConfig, models: OPENAI_MODELS },
+    { id: 'default-azure', provider: 'azure', chats: {}, config: defaultAzureConfig, models: AZURE_MODELS },
+    { id: 'default-custom', provider: 'custom', chats: {}, config: defaultCustomConfig, models: CUSTOM_MODELS },
 ]

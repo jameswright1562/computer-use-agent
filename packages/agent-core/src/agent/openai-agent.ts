@@ -1,7 +1,7 @@
 import OpenAI from 'openai'
 import { Readable } from 'node:stream'
 import type { Agent } from '../types'
-import { type Model, OpenAIConfig, TOOL_DEFINITIONS } from '@computer-use-agent/shared'
+import { AgentToolName, ChatMessage, type Model, OpenAIConfig, TOOL_DEFINITIONS } from '@computer-use-agent/shared'
 import { Helpers } from '../tools/helpers'
 
 export class OpenAIAgent implements Agent<'openai'> {
@@ -50,7 +50,8 @@ export class OpenAIAgent implements Agent<'openai'> {
 
 
 
-    async sendMessage(message: string, modelId?: string, chatId?: string): Promise<Readable> {
+    async sendMessage(message: string, modelId?: string, chatId?: string, history?: ChatMessage[]): Promise<Readable> {
+        void history
         const response = await this.client.responses.create({
             model: modelId || this.defaultModels?.[0]?.id || 'gpt-5.4',
             input: message,
@@ -102,7 +103,7 @@ export class OpenAIAgent implements Agent<'openai'> {
                         console.log(`Executing tool: ${toolName}`, parsedArgs)
 
                         const toolResult = await Helpers.executeTool({
-                            name: toolName as any,
+                            name: toolName as AgentToolName,
                             parameters: parsedArgs,
                         })
 

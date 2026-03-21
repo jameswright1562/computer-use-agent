@@ -1,5 +1,6 @@
 import { AgentToolName, AUTO_SCREENSHOT_TOOLS, ToolImpl, ToolOutput } from '@computer-use-agent/shared'
 import { randomUUID } from 'node:crypto'
+import { existsSync, mkdirSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -55,6 +56,9 @@ export abstract class BaseTool<TInput, TOutput extends ToolOutput> implements To
 
     protected async takeScreenshot(): Promise<Buffer> {
         const imagesDir = join(tmpdir(), 'agent-screenshots')
+        const pathExists = await existsSync(imagesDir)
+        if(!pathExists)
+            mkdirSync(imagesDir)
         const path = join(imagesDir, `${randomUUID()}.png`)
         const png = await (await screenshotDesktop).default({ format: 'png' })
         await writeFile(path, png)

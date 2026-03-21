@@ -14,7 +14,7 @@ export class AgentService {
     this.setAgent(settings.selectedAgent.config);
   }
 
-  setAgent<T extends AgentProvider>(config: ProviderConfigMap[T]) {
+  async setAgent<T extends AgentProvider>(config: ProviderConfigMap[T]) {
     const settings = this.settingsService.getSettings();
     switch (config.provider) {
       case 'openai':
@@ -35,9 +35,10 @@ export class AgentService {
     );
     if (agent) {
       agent.config = config;
+      agent.models = await this.agent.getModels();
       settings.selectedAgent = agent;
-      this.settingsService.updateSettings(settings);
     }
+    return settings;
   }
 
   getAgent() {
@@ -48,6 +49,6 @@ export class AgentService {
     if (!this.agent) {
       throw new Error('No agent configured');
     }
-    return await this.agent.sendMessage(message);
+    return await this.agent.sendMessage(message, undefined,  );
   }
 }

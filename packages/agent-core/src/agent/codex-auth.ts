@@ -181,7 +181,7 @@ export class CodexAuthManager {
             }
         } catch (error) {
             if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
-                throw new Error(`Codex auth file not found at ${this.authPath}`)
+                throw new Error(`Codex auth file not found at ${this.authPath}`, error)
             }
 
             throw error

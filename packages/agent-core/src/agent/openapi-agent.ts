@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 import type { Agent } from '../types'
-import { type Model, CustomConfig, TOOL_DEFINITIONS } from '@computer-use-agent/shared'
+import { ChatMessage, type Model, CustomConfig, TOOL_DEFINITIONS } from '@computer-use-agent/shared'
 import { Helpers } from '../tools/helpers'
 
 interface OpenAPIMessage {
@@ -106,7 +106,8 @@ export class OpenAPIAgent implements Agent<'custom'> {
         }
     }
 
-    async sendMessage(message: string, modelId?: string, chatId?: string): Promise<Readable> {
+    async sendMessage(message: string, modelId?: string, chatId?: string, chatHistory?: ChatMessage[]): Promise<Readable> {
+        void chatHistory
         const conversationId = chatId || 'default'
 
         // Get or initialize conversation history
@@ -114,15 +115,15 @@ export class OpenAPIAgent implements Agent<'custom'> {
             this.conversationHistory.set(conversationId, [])
         }
 
-        const history = this.conversationHistory.get(conversationId)!
-        history.push({
+        const conversation = this.conversationHistory.get(conversationId)!
+        conversation.push({
             role: 'user',
             content: message,
         })
 
         const requestBody: OpenAPIRequest = {
             model: modelId || this.config.model.id,
-            messages: [...history],
+            messages: [...conversation],
             stream: true,
             tools: Object.values(TOOL_DEFINITIONS).map((tool) => ({
                 type: 'function' as const,

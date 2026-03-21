@@ -5,6 +5,9 @@
         "moduleResolution": "Bundler",
         "jsx": "react-jsx",
         "types": ["node"],
+        "rootDir": ".",
+        "outDir": "./dist",
+        "noEmit": false,
         "baseUrl": ".",
         "paths": {
             "@computer-use-agent/shared": ["../../packages/shared/src/index.ts"],

@@ -34,5 +34,8 @@
         "turbo": "^2.8.17",
         "typescript": "^5.9.3",
         "typescript-eslint": "^8.57.0"
+    },
+    "dependencies": {
+        "jest": "^30.3.0"
     }
 }

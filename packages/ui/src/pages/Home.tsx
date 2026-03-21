@@ -5,7 +5,7 @@ import { Avatar, Button, Card, CardHeader } from '@heroui/react'
 
 type HomeProps = {
     settings: Settings;
-    onSettingsChange: (settings: Settings) => Promise<void>
+    onSettingsChange: (settings: Settings) => Promise<Settings>
 }
 
 export function Home({settings, onSettingsChange} : HomeProps) {
@@ -79,9 +79,10 @@ export function Home({settings, onSettingsChange} : HomeProps) {
                             onChange={(newSettings) => setSettings(newSettings)}
                             onSave={async () => {
                                 await onSettingsChange(localSettings)
-                                    .then(() => {
+                                    .then((updatedSettings) => {
                                         alert('Settings updated successfully')
-                                        setSettings(localSettings)
+                                        setSettings(updatedSettings)
+                                        setShowSettings(false)
                                     })
                                     .catch((err) => {
                                         alert('Failed to update settings: ' + err.message)
@@ -89,7 +90,7 @@ export function Home({settings, onSettingsChange} : HomeProps) {
                             }}
                         />
                 ) : (
-                        <ChatBox selectedAgent={settings.selectedAgent} />
+                        <ChatBox selectedAgent={localSettings.selectedAgent} />
                 )}
             </main>
         </div>

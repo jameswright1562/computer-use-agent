@@ -66,3 +66,7 @@ docker-data
 temp
 
 settings.json
+
+memory
+MEMORY.md
+.openclaw

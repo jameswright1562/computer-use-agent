@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import {
   Button,
   Card,
@@ -24,8 +24,8 @@ import {
     getModelsForProvider,
     OpenAICredentials,
     DEFAULT_AGENTS,
-    ChatMessage,
 } from '@computer-use-agent/shared'
+import { refreshCodexToken } from '../api'
 
 type SettingsPageProps = {
   settings: Settings;
@@ -44,6 +44,7 @@ export function Settings({
       settings.selectedAgent,
     [settings]
   );
+  const [isRefreshingCodexToken, setIsRefreshingCodexToken] = useState(false)
 
   function updateSelectedAgent(updated: AnySavedAgent) {
     onChange({
@@ -78,11 +79,7 @@ export function Settings({
     const defaultAgent = DEFAULT_AGENTS.find((agent) => agent.provider === provider);
     if (!defaultAgent) return;
 
-    const newAgent = {
-      ...defaultAgent,
-      config: { ...defaultAgent.config, model: { ...defaultAgent.config.model } },
-      chats: { ...defaultAgent.chats },
-    };
+    const newAgent = cloneAgent(defaultAgent);
 
     onChange({
       ...settings,
@@ -140,6 +137,21 @@ export function Settings({
         },
       },
     });
+  }
+
+  async function handleRefreshCodexToken() {
+    setIsRefreshingCodexToken(true)
+
+    try {
+      const updatedSettings = await refreshCodexToken()
+      onChange(updatedSettings)
+      alert('Codex token refreshed successfully.')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to refresh Codex token'
+      alert(message)
+    } finally {
+      setIsRefreshingCodexToken(false)
+    }
   }
 
   function updateAzureField<K extends keyof AzureCredentials>(
@@ -228,6 +240,15 @@ export function Settings({
               value={selectedAgent.config.credentials.lastRefresh ?? ""}
               onValueChange={(value) => updateCodexField("lastRefresh", value)}
             />
+            <div className='md:col-span-2'>
+              <Button
+                color='secondary'
+                variant='flat'
+                isLoading={isRefreshingCodexToken}
+                onPress={handleRefreshCodexToken}>
+                Refresh Codex Token
+              </Button>
+            </div>
           </div>
         );
 
@@ -395,4 +416,19 @@ export function Settings({
           </div>
       </div>
   )
+}
+
+function cloneAgent<T extends AnySavedAgent>(agent: T): T {
+  return {
+    ...agent,
+    chats: Object.fromEntries(
+      Object.entries(agent.chats).map(([chatId, messages]) => [chatId, [...messages]])
+    ),
+    config: {
+      ...agent.config,
+      model: {
+        ...agent.config.model,
+      },
+    },
+  } as T;
 }
